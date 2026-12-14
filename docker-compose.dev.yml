@@ -38,11 +38,14 @@ services:
       context: .
       dockerfile: Dockerfile
     command: ["worker"]
+    cpus: 4
+    mem_limit: 1g
     env_file:
       - dev.env
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-scorpio_dev}?schema=public"
       UPSERT_SATELLITES_TRIGGER_TIME: "${UPSERT_SATELLITES_TRIGGER_TIME:-00:00}"
+      STATION_PASSES_WINDOW_HOURS: "${STATION_PASSES_WINDOW_HOURS:-72}"
       RUN_ON_START: "${RUN_ON_START:-false}"
       DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
     healthcheck:

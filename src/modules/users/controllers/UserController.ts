@@ -42,11 +42,16 @@ export class UserController {
   create = async (req: Request, res: Response): Promise<Response> => {
     try {
       logger.info('CREATE: Request received');
+      if (req.user?.type !== UserType.ADMIN) {
+        return res.status(403).json({ message: 'Admin privileges required' });
+      }
+
       if (!req.body || typeof req.body !== 'object') {
         return res.status(400).json({
           message: 'Invalid request body.',
         });
       }
+
       const payload = req.body as CreateUserDTO;
       if (
         typeof payload.name !== 'string' ||
@@ -110,10 +115,10 @@ export class UserController {
     }
     const user = req.user;
     if (!user) {
-      return res.status(404).json({message: 'Forbidden credentials'});
+      return res.status(404).json({ message: 'Forbidden credentials' });
     }
     if (user.id != id && user.type !== UserType.ADMIN) {
-      return res.status(404).json({message: 'You are not allowed to update this user.'});
+      return res.status(404).json({ message: 'You are not allowed to update this user.' });
     }
     try {
       const payload = req.body as UpdateUserDTO;
@@ -161,10 +166,10 @@ export class UserController {
     const id = Number(req.params.id);
     const user = req.user;
     if (!user) {
-      return res.status(404).json({message: 'Forbidden credentials'});
+      return res.status(404).json({ message: 'Forbidden credentials' });
     }
     if (user.id != id && user.type !== UserType.ADMIN) {
-      return res.status(404).json({message: 'You are not allowed to delete this user.'});
+      return res.status(404).json({ message: 'You are not allowed to delete this user.' });
     }
 
     logger.info('DELETE: Request received', { id: req.params.id });
